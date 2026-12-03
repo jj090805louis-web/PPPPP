@@ -311,17 +311,6 @@
                     this.engineGain.connect(this.ctx.destination);
                     this.engineOsc.start();
 
-                    this.sirenOsc = this.ctx.createOscillator();
-                    this.sirenOsc.type = 'triangle';
-                    this.sirenOsc.frequency.value = 720;
-
-                    this.sirenGain = this.ctx.createGain();
-                    this.sirenGain.gain.value = 0;
-
-                    this.sirenOsc.connect(this.sirenGain);
-                    this.sirenGain.connect(this.ctx.destination);
-                    this.sirenOsc.start();
-
                     this.initialized = true;
                 } catch (e) {
                     console.warn('Audio init skipped:', e);
@@ -332,7 +321,6 @@
                 this.muted = !this.muted;
                 if (this.muted && this.initialized) {
                     this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
-                    this.sirenGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
                 }
                 return this.muted;
             }
@@ -344,7 +332,6 @@
                 const now = this.ctx.currentTime;
                 if (!active) {
                     this.engineGain.gain.setTargetAtTime(0, now, 0.1);
-                    this.sirenGain.gain.setTargetAtTime(0, now, 0.1);
                     return;
                 }
 
@@ -352,10 +339,6 @@
                 this.engineOsc.frequency.setTargetAtTime(freq, now, 0.08);
                 this.engineGain.gain.setTargetAtTime(0.04 + Math.abs(speedRatio) * 0.035, now, 0.08);
 
-                this.sirenPhase += dt * (4.2 + wantedLevel * 0.45);
-                const sFreq = 730 + Math.sin(this.sirenPhase) * 220;
-                this.sirenOsc.frequency.setTargetAtTime(sFreq, now, 0.05);
-                this.sirenGain.gain.setTargetAtTime(0.025 + wantedLevel * 0.004, now, 0.1);
             }
 
             playGunshot() {
